@@ -2,62 +2,69 @@ const taskInput = document.getElementById('task-input');
 const addButton = document.getElementById('add-button');
 const taskList = document.querySelector('.tasks ul');
 
-addButton.addEventListener('click', () => {
+function main() {
+    showData(); // load tasks on page reload
+
+    addButton.addEventListener('click', addTask);
+
+    //Event Delegation
+    taskList.addEventListener('click', handleTaskClick);
+}
+
+// First the tasks are added to the list
+function addTask() {
     const taskText = taskInput.value.trim();
-    if(taskText === '') {
+
+    if (taskText === '') {
         alert('Please enter a task!');
-    }
-    else if (taskText !== '') {
-        // first create li element than append img, text, delete button to it
-        // then append li to ul element on HTML page
-        const li = document.createElement('li');
-        li.classList.add('li-style');
-        
-
-        const img = document.createElement('img');
-        img.src = 'images/unchecked.png';
-        img.alt = 'task checkbox';
-        img.classList.add('unchecked-style');
-        li.appendChild(img);
-        // call changeImage function on clicking img 
-        img.addEventListener('click', changeImage);
-        
-        
-        const span = document.createElement('span');
-        span.textContent = taskText;
-        li.appendChild(span);
-        // call lineThrough function on clicking img 
-        img.addEventListener('click', () => lineThrough(span));
-
-        
-        const deleteButton = document.createElement('span');
-        deleteButton.textContent = "\u00D7"; // Unicode for multiplication sign (×)
-        deleteButton.classList.add('delete-btn');
-        li.appendChild(deleteButton);
-        // call delButton function on clicking deleteButton
-        deleteButton.addEventListener('click', () => delButton(li));
-
-        taskList.appendChild(li);
-        taskInput.value = '';
+        return;
     }
 
-});
+    const li = document.createElement('li');
+    li.classList.add('li-style');
 
-function changeImage(e) {
-    const img = e.target;
-    if (img.src.includes('unchecked.png')) {
-        img.src = 'images/checked.png';
-        img.alt = 'task checkbox checked';
-    } else {
-        img.src = 'images/unchecked.png';
-        img.alt = 'task checkbox unchecked';
+    li.innerHTML = `
+        <img src="images/unchecked.png" class="unchecked-style">
+        <span>${taskText}</span>
+        <span class="delete-btn">&times;</span>
+    `;
+
+    taskList.appendChild(li);
+    taskInput.value = '';
+
+    saveData();
+}
+
+// Then the tasks are modified or deleted from the list by clicking
+function handleTaskClick(e) {
+    const target = e.target;
+
+    //Checkbox click
+    if (target.tagName === 'IMG') {
+        // tagName, Returns the HTML tag name in UPPERCASE,
+        // so the 'img' element will be considered as 'IMG'
+        target.src = target.src.includes('unchecked.png')
+            ? 'images/checked.png'
+            : 'images/unchecked.png';
+        //Ternary Operator: (condition ? value_if_true : value_if_false)
+
+        target.nextElementSibling.classList.toggle('line-through');
+        saveData();
+    }
+
+    //Delete button click
+    if (target.classList.contains('delete-btn')) {
+        target.parentElement.remove();
+        saveData();
     }
 }
 
-function lineThrough(span) {
-    span.classList.toggle('line-through');
+function saveData() {
+    localStorage.setItem('data', taskList.innerHTML);
 }
 
-function delButton(li) {
-    taskList.removeChild(li);
+function showData() {
+    taskList.innerHTML = localStorage.getItem('data');
 }
+
+main();
